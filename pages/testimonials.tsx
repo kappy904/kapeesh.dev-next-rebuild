@@ -52,6 +52,5 @@ export const getStaticProps: GetStaticProps = async () => {
       testimonials,
       mentees,
     },
-    revalidate: 3600,
   };
 };

@@ -270,6 +270,5 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
 
   return {
     props: { bio },
-    revalidate: 3600,
   };
 };

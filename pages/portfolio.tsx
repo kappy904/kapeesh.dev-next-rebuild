@@ -46,6 +46,5 @@ export const getStaticProps: GetStaticProps = async () => {
       portfolios,
       clientLogos,
     },
-    revalidate: 3600,
   };
 };

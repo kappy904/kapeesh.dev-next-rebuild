@@ -34,6 +34,7 @@ export default function HobbiesCollection({
             <div className="relative flex flex-row justify-center gap-3 items-center">
               <picture>
                 <Image
+                  unoptimized
                   className="block relative object-cover drop-shadow-xl"
                   src={hobby.imagesCollection?.items?.[2]?.url}
                   alt={hobby?.title}
