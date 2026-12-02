@@ -1,7 +1,26 @@
 import Head from "next/head";
 import React from "react";
+import { GetStaticProps } from "next";
+import ReactMarkdown from "react-markdown";
 
-export default function Home() {
+interface Bio {
+  name: string;
+  currentRole: string;
+  bio: string;
+}
+
+// Shown when Contentful is unreachable or has no "bio" entry yet.
+const FALLBACK_BIO: Bio = {
+  name: "Kapeesh Manilal",
+  currentRole: "Currently working @ SUITSUPPLY",
+  bio: "I'm a Senior FrontEnd Engineer with 15 years of experience. I pride myself in creating performant software solutions, leadership and knowledge sharing for Product, Software and E-Commerce companies. My framework of choice is React as I firmly believe in its methodologies, best practices and thriving community. In our ever changing technological landscape I am always learning.",
+};
+
+interface Props {
+  bio: Bio;
+}
+
+export default function Home({ bio }: Props) {
   return (
     <>
       <Head>
@@ -40,22 +59,14 @@ export default function Home() {
         </div>
         <div className="md:w-2/3 w-full">
           <h1 className="text-4xl block font-secondary text-blue">
-            Kapeesh Manilal
+            {bio.name}
           </h1>
           <p>
-            <strong className="font-medium uppercase">
-              Currently working @ SUITSUPPLY
-            </strong>
+            <strong className="font-medium uppercase">{bio.currentRole}</strong>
           </p>
-          <p className="my-5">
-            {/* eslint-disable-next-line react/no-unescaped-entities */}
-            I'm a Senior FrontEnd Engineer with 13 years of experience. I pride
-            myself in creating performant software solutions, leadership and
-            knowledge sharing for Product, Software and E-Commerce companies. My
-            framework of choice is React as I firmly believe in its
-            methodologies, best practices and thriving community. In our ever
-            changing technological landscape I am always learning.
-          </p>
+          <div className="my-5">
+            <ReactMarkdown>{bio.bio}</ReactMarkdown>
+          </div>
           <div className="flex md:flex-row flex-col">
             <strong className="uppercase font-bold leading-9">
               Front-end:
@@ -160,6 +171,20 @@ export default function Home() {
             </div>
           </div>
           <div className="flex md:flex-row flex-col">
+            <strong className="uppercase font-bold leading-9">AI:</strong>
+            <div className="flex flex-wrap justify-start my-1">
+              <span className="bg-blue p-1 text-white text-xs py-1 px-3 rounded-full md:mx-1 mr-2 my-1">
+                AI SDLC
+              </span>
+              <span className="bg-blue p-1 text-white text-xs py-1 px-3 rounded-full md:mx-1 mr-2 my-1">
+                Cursor
+              </span>
+              <span className="bg-blue p-1 text-white text-xs py-1 px-3 rounded-full md:mx-1 mr-2 my-1">
+                Claude
+              </span>
+            </div>
+          </div>
+          <div className="flex md:flex-row flex-col">
             <strong className="uppercase font-bold leading-9">Testing:</strong>
             <div className="flex flex-wrap justify-start my-1">
               <span className="bg-blue p-1 text-white text-xs py-1 px-3 rounded-full md:mx-1 mr-2 my-1">
@@ -229,3 +254,22 @@ export default function Home() {
     </>
   );
 }
+
+export const getStaticProps: GetStaticProps<Props> = async () => {
+  let bio = FALLBACK_BIO;
+  try {
+    // Imported lazily: createClient throws when the Contentful env vars are missing.
+    const { client } = await import("@/utils/utils");
+    const response = await client.getEntries({ content_type: "bio", limit: 1 });
+    const fields = response.items[0]?.fields as Partial<Bio> | undefined;
+    if (fields) bio = { ...FALLBACK_BIO, ...fields };
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn("Contentful bio unavailable, using fallback:", error);
+  }
+
+  return {
+    props: { bio },
+    revalidate: 3600,
+  };
+};
